@@ -1,112 +1,203 @@
-/*function addTask() {
 
-    let taskInput = document.getElementById("taskInput");
-    let taskValue = taskInput.value.trim();
+function updateTaskCount() {
 
-    // Prevent empty tasks
-    if (taskValue === "") {
-        alert("Please enter a task");
-        return;
-    }
+    let totalTasks = document.querySelectorAll("#taskList li").length;
 
-    // Create list item
-    let li = document.createElement("li");
-
-    // Create task text
-    let span = document.createElement("span");
-    span.textContent = taskValue;
-
-    // Mark task as completed
-    span.onclick = function () {
-        li.classList.toggle("completed");
-    };
-
-    // Create delete button
-    let deleteBtn = document.createElement("button");
-    deleteBtn.textContent = "Delete";
-
-    // Delete task
-    deleteBtn.onclick = function () {
-        li.remove();
-    };
-
-    // Add elements inside li
-    li.appendChild(span);
-    li.appendChild(deleteBtn);
-
-    // Add li to task list
-    document.getElementById("taskList").appendChild(li);
-
-    // Clear input field
-    taskInput.value = "";
+    document.getElementById("taskCount").textContent =
+        `Tasks: ${totalTasks}`;
 }
 
-// Add task when Enter key is pressed
-document.getElementById("taskInput").addEventListener("keypress", function (event) {
+function saveTasks() {
 
-    if (event.key === "Enter") {
-        addTask();
-    }
+    localStorage.setItem(
+        "tasks",
+        document.getElementById("taskList").innerHTML
+    );
+}
 
-});
-function updateTaskCount() {
-    let totalTasks = document.querySelectorAll("#taskList li").length;
-    document.getElementById("taskCount").textContent =
-        `Tasks: ${totalTasks}`;
-}*/
-function updateTaskCount() {
+function loadTasks() {
 
-    let totalTasks = document.querySelectorAll("#taskList li").length;
+    document.getElementById("taskList").innerHTML =
+        localStorage.getItem("tasks") || "";
 
-    document.getElementById("taskCount").textContent =
-        `Tasks: ${totalTasks}`;
+    attachEvents();
+
+    updateTaskCount();
+}
+
+function attachEvents() {
+
+    let allTasks = document.querySelectorAll("#taskList li");
+
+    allTasks.forEach(li => {
+
+        let span = li.querySelector("span");
+        let buttons = li.querySelectorAll("button");
+
+        // Complete task
+        span.onclick = function () {
+            li.classList.toggle("completed");
+            saveTasks();
+        };
+
+        // Edit button
+        buttons[0].onclick = function () {
+
+            let updatedTask = prompt(
+                "Edit task:",
+                span.textContent
+            );
+
+            if (updatedTask !== null &&
+                updatedTask.trim() !== "") {
+
+                span.textContent = updatedTask;
+
+                saveTasks();
+            }
+        };
+
+        // Delete button
+        buttons[1].onclick = function () {
+
+            li.remove();
+
+            updateTaskCount();
+
+            saveTasks();
+        };
+    });
 }
 
 function addTask() {
 
-    let taskInput = document.getElementById("taskInput");
+    let taskInput =
+        document.getElementById("taskInput");
+
     let taskValue = taskInput.value.trim();
 
     if (taskValue === "") {
+
         alert("Please enter a task");
+
         return;
     }
 
     let li = document.createElement("li");
 
     let span = document.createElement("span");
+
     span.textContent = taskValue;
 
     // Complete task
     span.onclick = function () {
+
         li.classList.toggle("completed");
+
+        saveTasks();
+    };
+
+    // Edit button
+    let editBtn = document.createElement("button");
+
+    editBtn.textContent = "Edit";
+
+    editBtn.onclick = function () {
+
+        let updatedTask = prompt(
+            "Edit task:",
+            span.textContent
+        );
+
+        if (updatedTask !== null &&
+            updatedTask.trim() !== "") {
+
+            span.textContent = updatedTask;
+
+            saveTasks();
+        }
     };
 
     // Delete button
-    let deleteBtn = document.createElement("button");
+    let deleteBtn =
+        document.createElement("button");
+
     deleteBtn.textContent = "Delete";
 
     deleteBtn.onclick = function () {
+
         li.remove();
 
-        updateTaskCount(); // update after delete
+        updateTaskCount();
+
+        saveTasks();
     };
 
     li.appendChild(span);
+
+    li.appendChild(editBtn);
+
     li.appendChild(deleteBtn);
 
-    document.getElementById("taskList").appendChild(li);
+    document.getElementById("taskList")
+        .appendChild(li);
 
     taskInput.value = "";
 
-    updateTaskCount(); // update after add
+    updateTaskCount();
+
+    saveTasks();
 }
 
 // Enter key support
-document.getElementById("taskInput").addEventListener("keypress", function (event) {
+document.getElementById("taskInput")
+    .addEventListener("keypress",
+        function (event) {
 
-    if (event.key === "Enter") {
-        addTask();
-    }
+            if (event.key === "Enter") {
 
-});
+                addTask();
+            }
+        });
+
+// Dark / Light Mode
+document.getElementById("themeToggle")
+    .onclick = function () {
+
+        document.body
+            .classList.toggle("light-mode");
+    };
+
+// Filter Tasks
+function filterTasks(type) {
+
+    let tasks =
+        document.querySelectorAll("#taskList li");
+
+    tasks.forEach(task => {
+
+        if (type === "all") {
+
+            task.style.display = "flex";
+        }
+
+        else if (type === "completed") {
+
+            task.style.display =
+                task.classList.contains("completed")
+                    ? "flex"
+                    : "none";
+        }
+
+        else if (type === "pending") {
+
+            task.style.display =
+                !task.classList.contains("completed")
+                    ? "flex"
+                    : "none";
+        }
+    });
+}
+
+// Load saved tasks
+loadTasks();
