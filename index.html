@@ -2,24 +2,59 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>To-Do App</title>
+
+    <title>Advanced To-Do App</title>
 
     <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
 </head>
 
 <body>
 
     <div class="container">
+
         <h1>To-Do App</h1>
+
         <h3 id="taskCount">Tasks: 0</h3>
 
-        <input type="text" id="taskInput" placeholder="Enter your task">
+        <div class="input-group">
 
-        <button onclick="addTask()">Add Task</button>
+            <input type="text" id="taskInput" placeholder="Enter your task">
+
+            <button onclick="addTask()">
+                Add
+            </button>
+
+            <button id="themeToggle">
+                🌙
+            </button>
+
+        </div>
+
+        <div class="filters">
+
+            <button onclick="filterTasks('all')">
+                All
+            </button>
+
+            <button onclick="filterTasks('completed')">
+                Completed
+            </button>
+
+            <button onclick="filterTasks('pending')">
+                Pending
+            </button>
+
+        </div>
 
         <ul id="taskList"></ul>
+
     </div>
 
     <script src="script.js"></script>
